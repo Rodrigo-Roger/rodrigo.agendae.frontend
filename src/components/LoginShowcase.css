@@ -1,0 +1,134 @@
+.login-showcase {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 2rem;
+  padding: 2rem;
+  border-radius: 2rem;
+  color: #f7efe7;
+  background-color: #D6AEAB;
+  box-shadow: 0 24px 60px rgba(22, 22, 34, 0.28);
+}
+
+.login-showcase::after {
+  content: '';
+  position: absolute;
+  inset: auto -4rem -4rem auto;
+  width: 14rem;
+  height: 14rem;
+  border-radius: 50%;
+  background: rgba(255, 241, 229, 0.08);
+  filter: blur(8px);
+}
+
+.login-showcase__badge {
+  width: fit-content;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.login-showcase__content {
+  max-width: 40rem;
+}
+.login-showcase__content2 {
+  max-width: 50rem;
+}
+
+.login-showcase__eyebrow {
+  margin: 0 0 0.9rem;
+  color: rgba(255, 239, 226, 0.8);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.login-showcase h1 {
+  margin: 0;
+  color: #fffaf5;
+  font-size: clamp(2.4rem, 5vw, 4.6rem);
+  line-height: 0.96;
+}
+.login-showcase h2 {
+  margin: 0;
+  color: #fffaf5;
+  font-size: clamp(1rem, 2vw, 3.6rem);
+  line-height: 0.96;
+}
+
+.login-showcase__description {
+  margin: 1.25rem 0 0;
+  max-width: 26rem;
+  color: rgba(255, 244, 236, 0.84);
+  font-size: 1rem;
+}
+
+.login-showcase__card {
+  position: relative;
+  z-index: 1;
+  max-width: 24rem;
+  padding: 1.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 1.4rem;
+  background: rgba(12, 17, 24, 0.28);
+  backdrop-filter: blur(18px);
+}
+
+.login-showcase__card-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.login-showcase__card-title {
+  font-size: 0.9rem;
+  color: rgba(255, 244, 236, 0.7);
+}
+
+.login-showcase__list {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.login-showcase__list li {
+  position: relative;
+  padding-left: 1.4rem;
+  color: rgba(255, 244, 236, 0.9);
+}
+
+.login-showcase__list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.48rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #ffbf88;
+  box-shadow: 0 0 0 0.25rem rgba(255, 191, 136, 0.16);
+}
+
+@media (max-width: 900px) {
+  .login-showcase {
+    min-height: auto;
+    padding: 1.5rem;
+    border-radius: 1.5rem;
+  }
+
+  .login-showcase__card {
+    max-width: none;
+  }
+}
