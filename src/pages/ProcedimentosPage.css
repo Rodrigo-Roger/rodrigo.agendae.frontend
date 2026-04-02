@@ -1,0 +1,231 @@
+.procedimentos-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.page-card {
+  padding: 1rem;
+  border: 1px solid rgba(44, 52, 63, 0.08);
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 14px 34px rgba(26, 32, 41, 0.06);
+  backdrop-filter: blur(14px);
+}
+
+.page-card__eyebrow {
+  margin: 0 0 0.35rem;
+  color: #6b7380;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.procedimentos-page__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.procedimentos-page__header h2,
+.procedimentos-form__header h3,
+.procedimentos-table-shell__header h3 {
+  margin: 0;
+  color: #18212d;
+}
+
+.procedimentos-page__header-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.8rem;
+}
+
+.procedimentos-page__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.page-metric {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 8.8rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 1rem;
+  background: rgba(24, 33, 45, 0.04);
+}
+
+.page-metric span {
+  color: #66707b;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.page-metric strong {
+  color: #18212d;
+}
+
+.page-action-button,
+.procedimentos-form__submit,
+.procedimentos-form__ghost,
+.procedimentos-table__actions button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.7rem 0.95rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.page-action-button,
+.procedimentos-form__submit {
+  background: linear-gradient(135deg, #d6aeab 0%, #78534e 100%);
+  color: #fffaf5;
+}
+
+.procedimentos-form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.procedimentos-form__header,
+.procedimentos-table-shell__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.procedimentos-form__ghost,
+.procedimentos-table__actions button {
+  background: rgba(24, 33, 45, 0.06);
+  color: #18212d;
+}
+
+.procedimentos-form__field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.procedimentos-form__field span {
+  color: #66707b;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.procedimentos-form__field input,
+.procedimentos-form__field textarea {
+  width: 100%;
+  border: 1px solid rgba(44, 52, 63, 0.14);
+  border-radius: 0.85rem;
+  background: rgba(255, 255, 255, 0.92);
+  color: #18212d;
+  padding: 0.72rem 0.8rem;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.procedimentos-form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.procedimentos-form__field textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.procedimentos-table-shell {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.procedimentos-table-shell__header p {
+  margin: 0;
+  color: #66707b;
+}
+
+.procedimentos-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.procedimentos-table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+}
+
+.procedimentos-table thead th {
+  text-align: left;
+  padding: 0.8rem;
+  border-bottom: 1px solid rgba(44, 52, 63, 0.14);
+  color: #66707b;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.procedimentos-table tbody td {
+  padding: 0.85rem 0.8rem;
+  border-bottom: 1px solid rgba(44, 52, 63, 0.08);
+  color: #28313d;
+  vertical-align: top;
+}
+
+.procedimentos-table__actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.procedimentos-table__empty {
+  text-align: center;
+  color: #66707b;
+  font-weight: 600;
+}
+
+.page-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.page-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 24, 30, 0.36);
+  backdrop-filter: blur(2px);
+}
+
+.page-modal__content {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 42rem);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+}
+
+@media (max-width: 900px) {
+  .procedimentos-page__header,
+  .procedimentos-page__header-actions,
+  .procedimentos-form__header,
+  .procedimentos-table-shell__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .procedimentos-form__row,
+  .procedimentos-page__stats {
+    grid-template-columns: 1fr;
+  }
+}

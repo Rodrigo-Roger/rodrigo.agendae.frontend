@@ -1,0 +1,249 @@
+.profissionais-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.page-card {
+  padding: 1rem;
+  border: 1px solid rgba(44, 52, 63, 0.08);
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 14px 34px rgba(26, 32, 41, 0.06);
+  backdrop-filter: blur(14px);
+}
+
+.page-card__eyebrow {
+  margin: 0 0 0.35rem;
+  color: #6b7380;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.page-card__header h2,
+.profissionais-form__header h3,
+.profissionais-table-shell__header h3 {
+  margin: 0;
+  color: #18212d;
+}
+
+.page-card__description,
+.profissionais-table-shell__header p {
+  margin: 0;
+  color: #66707b;
+}
+
+.profissionais-page__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.profissionais-page__header-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.8rem;
+}
+
+.page-action-button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.7rem 0.95rem;
+  background: linear-gradient(135deg, #d6aeab 0%, #78534e 100%);
+  color: #fffaf5;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profissionais-form,
+.profissionais-table-shell {
+  display: grid;
+  gap: 0.95rem;
+  align-content: start;
+}
+
+.profissionais-form__field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.profissionais-form__field span {
+  color: #66707b;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.profissionais-form__field input {
+  width: 100%;
+  border: 1px solid rgba(44, 52, 63, 0.14);
+  border-radius: 0.85rem;
+  background: rgba(255, 255, 255, 0.92);
+  color: #18212d;
+  padding: 0.72rem 0.8rem;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.profissionais-form__field input:focus {
+  outline: none;
+  border-color: #8d9aab;
+  box-shadow: 0 0 0 0.18rem rgba(120, 134, 149, 0.14);
+}
+
+.profissionais-form__checks {
+  display: grid;
+  gap: 0.5rem;
+  max-height: 15rem;
+  overflow: auto;
+  padding: 0.2rem;
+}
+
+.profissionais-form__check {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.9rem;
+  background: rgba(24, 33, 45, 0.04);
+  color: #28313d;
+}
+
+.profissionais-form__summary {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.profissionais-form__summary span,
+.profissional-card__tags span {
+  padding: 0.45rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(24, 33, 45, 0.06);
+  color: #18212d;
+  font-size: 0.86rem;
+}
+
+.profissionais-form__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.profissionais-form__cancel,
+.profissionais-form__submit,
+.profissional-card__actions button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.65rem 0.9rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profissionais-form__submit {
+  background: linear-gradient(135deg, #d6aeab 0%, #78534e 100%);
+  color: #fffaf5;
+}
+
+.profissionais-form__cancel,
+.profissional-card__actions button {
+  background: rgba(24, 33, 45, 0.06);
+  color: #18212d;
+}
+
+.profissionais-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.profissional-card {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: rgba(24, 33, 45, 0.03);
+}
+
+.profissional-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.profissional-card h4 {
+  margin: 0;
+  color: #18212d;
+  font-size: 1rem;
+}
+
+.profissional-card__actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.profissional-card__actions button {
+  background: rgba(24, 33, 45, 0.06);
+  color: #18212d;
+}
+
+.profissional-card__tags {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.profissional-card--empty {
+  color: #66707b;
+}
+
+.page-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.page-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 24, 30, 0.36);
+  backdrop-filter: blur(2px);
+}
+
+.page-modal__content {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 44rem);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+}
+
+@media (max-width: 1080px) {
+  .profissionais-page__header,
+  .profissionais-page__header-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 720px) {
+  .profissionais-form__header,
+  .profissional-card__header,
+  .profissionais-form__actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .page-card,
+  .profissionais-form {
+    padding: 0.85rem;
+  }
+}
