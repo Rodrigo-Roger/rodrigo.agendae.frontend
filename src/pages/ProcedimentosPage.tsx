@@ -15,14 +15,15 @@ const INITIAL_FORM = {
 }
 
 export function ProcedimentosPage() {
-  const { procedures, createProcedure, updateProcedure, deleteProcedure } = useClinicData()
+  const { procedures, createProcedure, updateProcedure, deleteProcedure, isLoading, errorMessage, clearError } = useClinicData()
   const [editingId, setEditingId] = useState<number | null>(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [form, setForm] = useState(INITIAL_FORM)
 
   const totalValue = useMemo(() => procedures.reduce((sum, procedure) => sum + procedure.valor, 0), [procedures])
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
     if (!form.nome.trim() || !form.valor.trim() || !form.tempo.trim()) {
@@ -36,9 +37,11 @@ export function ProcedimentosPage() {
       observacao: form.observacao.trim(),
     }
 
+    setIsSubmitting(true)
     const success = editingId
-      ? updateProcedure(editingId, payload)
-      : createProcedure(payload)
+      ? await updateProcedure(editingId, payload)
+      : await createProcedure(payload)
+    setIsSubmitting(false)
 
     if (!success) {
       return
@@ -67,9 +70,15 @@ export function ProcedimentosPage() {
   }
 
   const handleReset = () => {
+    clearError()
     setEditingId(null)
     setForm(INITIAL_FORM)
     setIsFormOpen(false)
+  }
+
+  const handleOpenCreate = () => {
+    handleReset()
+    setIsFormOpen(true)
   }
 
   return (
@@ -92,11 +101,15 @@ export function ProcedimentosPage() {
             </article>
           </div>
 
-          <button className="page-action-button" type="button" onClick={() => setIsFormOpen((current) => !current)}>
-            {isFormOpen ? 'Fechar cadastro' : 'Cadastrar procedimento'}
+          <button className="page-action-button" type="button" onClick={handleOpenCreate}>
+            Cadastrar procedimento
           </button>
         </div>
       </header>
+
+      {errorMessage ? <p className="page-feedback page-feedback--error">{errorMessage}</p> : null}
+
+      {isLoading ? <p className="page-feedback">Carregando procedimentos do backend...</p> : null}
 
       {isFormOpen ? (
         <div className="page-modal" role="dialog" aria-modal="true" aria-label="Cadastro de procedimento">
@@ -120,6 +133,7 @@ export function ProcedimentosPage() {
                 maxLength={80}
                 onChange={(event) => setForm((current) => ({ ...current, nome: event.target.value }))}
                 placeholder="Ex: Escova modelada"
+                disabled={isSubmitting}
                 required
               />
             </label>
@@ -134,6 +148,7 @@ export function ProcedimentosPage() {
                   value={form.valor}
                   onChange={(event) => setForm((current) => ({ ...current, valor: event.target.value }))}
                   placeholder="0,00"
+                  disabled={isSubmitting}
                   required
                 />
               </label>
@@ -145,7 +160,8 @@ export function ProcedimentosPage() {
                   value={form.tempo}
                   maxLength={40}
                   onChange={(event) => setForm((current) => ({ ...current, tempo: event.target.value }))}
-                  placeholder="Ex: 45 min"
+                  placeholder="Ex: 45 min ou 01:15"
+                  disabled={isSubmitting}
                   required
                 />
               </label>
@@ -158,11 +174,12 @@ export function ProcedimentosPage() {
                 maxLength={240}
                 onChange={(event) => setForm((current) => ({ ...current, observacao: event.target.value }))}
                 placeholder="Observacoes sobre o procedimento"
+                disabled={isSubmitting}
               />
             </label>
 
-            <button className="procedimentos-form__submit" type="submit">
-              {editingId ? 'Salvar alteracoes' : 'Cadastrar procedimento'}
+            <button className="procedimentos-form__submit" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? 'Salvando...' : editingId ? 'Salvar alteracoes' : 'Cadastrar procedimento'}
             </button>
           </form>
         </div>
@@ -201,7 +218,7 @@ export function ProcedimentosPage() {
                         <button type="button" onClick={() => handleEdit(procedure.id)}>
                           Editar
                         </button>
-                        <button type="button" onClick={() => deleteProcedure(procedure.id)}>
+                        <button type="button" onClick={() => void deleteProcedure(procedure.id)}>
                           Excluir
                         </button>
                       </div>

@@ -1,3 +1,5 @@
+import { apiFetch, ensureCsrfToken } from './http'
+
 export interface SigninParams {
   username: string
   password: string
@@ -22,19 +24,6 @@ interface MeResponse {
 const LOGIN_URL = '/auth/login/'
 const LOGOUT_URL = '/auth/logout/'
 const ME_URL = '/auth/me/'
-const CSRF_URL = '/auth/csrf/'
-
-function readCookie(name: string) {
-  if (typeof document === 'undefined') {
-    return null
-  }
-
-  const cookie = document.cookie
-    .split('; ')
-    .find((item) => item.startsWith(`${name}=`))
-
-  return cookie ? decodeURIComponent(cookie.split('=').slice(1).join('=')) : null
-}
 
 function normalizeCredential(value: string, maxLength: number) {
   return value.trim().slice(0, maxLength)
@@ -42,22 +31,6 @@ function normalizeCredential(value: string, maxLength: number) {
 
 async function parseJson<T>(response: Response) {
   return (await response.json().catch(() => null)) as T | null
-}
-
-async function ensureCsrfToken() {
-  const response = await fetch(CSRF_URL, {
-    method: 'GET',
-    credentials: 'include',
-    headers: {
-      Accept: 'application/json',
-    },
-  })
-
-  if (!response.ok) {
-    throw new Error('Nao foi possivel inicializar o CSRF no backend.')
-  }
-
-  return readCookie('csrftoken')
 }
 
 export async function signin(params: SigninParams) {
@@ -74,11 +47,9 @@ export async function signin(params: SigninParams) {
     throw new Error('Nao foi possivel obter o token CSRF do backend.')
   }
 
-  const response = await fetch(LOGIN_URL, {
+  const response = await apiFetch(LOGIN_URL, {
     method: 'POST',
-    credentials: 'include',
     headers: {
-      Accept: 'application/json',
       'Content-Type': 'application/json',
       'X-CSRFToken': csrfToken,
     },
@@ -101,11 +72,9 @@ export async function logout() {
     throw new Error('Nao foi possivel obter o token CSRF do backend.')
   }
 
-  const response = await fetch(LOGOUT_URL, {
+  const response = await apiFetch(LOGOUT_URL, {
     method: 'POST',
-    credentials: 'include',
     headers: {
-      Accept: 'application/json',
       'X-CSRFToken': csrfToken,
     },
   })
@@ -120,12 +89,8 @@ export async function logout() {
 }
 
 export async function getCurrentUser() {
-  const response = await fetch(ME_URL, {
+  const response = await apiFetch(ME_URL, {
     method: 'GET',
-    credentials: 'include',
-    headers: {
-      Accept: 'application/json',
-    },
   })
 
   if (response.status === 401) {

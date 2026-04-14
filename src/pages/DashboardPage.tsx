@@ -1,64 +1,8 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { listAppointments, listProfessionals } from '../features/clinic/api'
 import { useClinicData } from '../features/clinic/useClinicData'
+import type { AppointmentItem } from '../features/clinic/types'
 import './DashboardPage.css'
-
-type DashboardPeriod = 'todos' | 'hoje' | 'semana' | 'mes' | 'personalizado'
-
-function getStartOfDay(date: Date) {
-  const value = new Date(date)
-  value.setHours(0, 0, 0, 0)
-  return value
-}
-
-function getEndOfDay(date: Date) {
-  const value = new Date(date)
-  value.setHours(23, 59, 59, 999)
-  return value
-}
-
-function getDateRange(period: DashboardPeriod, customStart?: string, customEnd?: string) {
-  const now = new Date()
-
-  if (period === 'todos') {
-    return null
-  }
-
-  if (period === 'hoje') {
-    return {
-      start: getStartOfDay(now),
-      end: getEndOfDay(now),
-    }
-  }
-
-  if (period === 'semana') {
-    const start = getStartOfDay(now)
-    start.setDate(now.getDate() - now.getDay())
-
-    const end = getEndOfDay(new Date(start))
-    end.setDate(start.getDate() + 6)
-
-    return { start, end }
-  }
-
-  if (period === 'mes') {
-    const start = getStartOfDay(new Date(now.getFullYear(), now.getMonth(), 1))
-    const end = getEndOfDay(new Date(now.getFullYear(), now.getMonth() + 1, 0))
-    return { start, end }
-  }
-
-  if (!customStart || !customEnd) {
-    return null
-  }
-
-  const start = getStartOfDay(new Date(`${customStart}T00:00:00`))
-  const end = getEndOfDay(new Date(`${customEnd}T00:00:00`))
-
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > end) {
-    return null
-  }
-
-  return { start, end }
-}
 
 const currencyFormatter = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
@@ -72,11 +16,26 @@ const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
 })
 
 export function DashboardPage() {
-  const { appointments, procedures, professionals, createAppointment, deleteAppointment } = useClinicData()
+  const {
+    procedures,
+    professionals,
+    createAppointment,
+    updateAppointment,
+    deleteAppointment,
+    isLoading,
+    errorMessage,
+    clearError,
+  } = useClinicData()
   const [isFormOpen, setIsFormOpen] = useState(false)
-  const [period, setPeriod] = useState<DashboardPeriod>('todos')
-  const [startDate, setStartDate] = useState('')
-  const [endDate, setEndDate] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [editingId, setEditingId] = useState<number | null>(null)
+  const [filterDate, setFilterDate] = useState('')
+  const [filterProcedureId, setFilterProcedureId] = useState<number>(0)
+  const [filterProfessionalId, setFilterProfessionalId] = useState<number>(0)
+  const [visibleAppointments, setVisibleAppointments] = useState<AppointmentItem[]>([])
+  const [availableProfessionals, setAvailableProfessionals] = useState(professionals)
+  const [isLoadingAppointments, setIsLoadingAppointments] = useState(false)
+  const [isLoadingAvailableProfessionals, setIsLoadingAvailableProfessionals] = useState(false)
   const [cliente, setCliente] = useState('')
   const [procedimentoId, setProcedimentoId] = useState<number>(procedures[0]?.id ?? 0)
   const [profissionalId, setProfissionalId] = useState<number>(0)
@@ -87,62 +46,149 @@ export function DashboardPage() {
     ? procedimentoId
     : procedures[0]?.id ?? 0
 
-  const selectedProcedure = procedures.find((item) => item.id === currentProcedureId)
-
-  const availableProfessionals = useMemo(() => {
-    if (!selectedProcedure) {
-      return professionals
-    }
-
-    return professionals.filter((professional) => professional.procedimentoIds.includes(selectedProcedure.id))
-  }, [professionals, selectedProcedure])
-
   const currentProfessionalId = availableProfessionals.some((professional) => professional.id === profissionalId)
     ? profissionalId
     : availableProfessionals[0]?.id ?? 0
 
-  const filteredAppointments = useMemo(() => {
-    const range = getDateRange(period, startDate, endDate)
+  const loadVisibleAppointments = useCallback(async () => {
+    setIsLoadingAppointments(true)
 
-    if (!range) {
-      return appointments
+    try {
+      const nextAppointments = await listAppointments(procedures, {
+        data: filterDate || undefined,
+        servicoId: filterProcedureId || undefined,
+        responsavelId: filterProfessionalId || undefined,
+      })
+      setVisibleAppointments(nextAppointments)
+    } finally {
+      setIsLoadingAppointments(false)
+    }
+  }, [procedures, filterDate, filterProcedureId, filterProfessionalId])
+
+  useEffect(() => {
+    if (procedures.length === 0) {
+      setVisibleAppointments([])
+      return
     }
 
-    return appointments.filter((item) => {
-      const date = new Date(`${item.data}T00:00:00`)
-      return date >= range.start && date <= range.end
-    })
-  }, [appointments, period, startDate, endDate])
+    void loadVisibleAppointments()
+  }, [procedures.length, loadVisibleAppointments])
+
+  useEffect(() => {
+    let isMounted = true
+
+    const loadSelectableProfessionals = async () => {
+      if (!currentProcedureId) {
+        setAvailableProfessionals(professionals)
+        return
+      }
+
+      setIsLoadingAvailableProfessionals(true)
+
+      try {
+        const nextProfessionals = await listProfessionals({ servicoId: currentProcedureId })
+
+        if (isMounted) {
+          setAvailableProfessionals(nextProfessionals)
+          setProfissionalId((current) =>
+            nextProfessionals.some((professional) => professional.id === current)
+              ? current
+              : nextProfessionals[0]?.id ?? 0,
+          )
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingAvailableProfessionals(false)
+        }
+      }
+    }
+
+    void loadSelectableProfessionals()
+
+    return () => {
+      isMounted = false
+    }
+  }, [currentProcedureId, professionals])
 
   const totalValue = useMemo(() => {
-    return filteredAppointments.reduce((sum, item) => sum + item.valor, 0)
-  }, [filteredAppointments])
+    return visibleAppointments.reduce((sum, item) => sum + item.valor, 0)
+  }, [visibleAppointments])
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const resetAppointmentForm = () => {
+    setEditingId(null)
+    setCliente('')
+    setProcedimentoId(procedures[0]?.id ?? 0)
+    setProfissionalId(availableProfessionals[0]?.id ?? 0)
+    setData(new Date().toISOString().slice(0, 10))
+    setHorario('09:00')
+    clearError()
+    setIsFormOpen(false)
+  }
+
+  const handleCreateClick = () => {
+    resetAppointmentForm()
+    setIsFormOpen(true)
+  }
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
     if (!cliente.trim() || !currentProcedureId || !currentProfessionalId || !data || !horario) {
       return
     }
 
-    const created = createAppointment({
-      cliente: cliente.trim(),
-      procedimentoId: currentProcedureId,
-      profissionalId: currentProfessionalId,
-      data,
-      horario,
-    })
+    setIsSubmitting(true)
+    const created = editingId
+      ? await updateAppointment(editingId, {
+          cliente: cliente.trim(),
+          procedimentoId: currentProcedureId,
+          profissionalId: currentProfessionalId,
+          data,
+          horario,
+        })
+      : await createAppointment({
+          cliente: cliente.trim(),
+          procedimentoId: currentProcedureId,
+          profissionalId: currentProfessionalId,
+          data,
+          horario,
+        })
+    if (created) {
+      await loadVisibleAppointments()
+    }
+    setIsSubmitting(false)
 
     if (!created) {
       return
     }
 
-    setCliente('')
-    setProcedimentoId(procedures[0]?.id ?? 0)
-    setProfissionalId(availableProfessionals[0]?.id ?? 0)
-    setData(new Date().toISOString().slice(0, 10))
-    setHorario('09:00')
-    setIsFormOpen(false)
+    resetAppointmentForm()
+  }
+
+  const handleEdit = (appointmentId: number) => {
+    const appointment = visibleAppointments.find((item) => item.id === appointmentId)
+
+    if (!appointment) {
+      return
+    }
+
+    setEditingId(appointment.id)
+    setCliente(appointment.cliente)
+    setProcedimentoId(appointment.procedimentoId)
+    setProfissionalId(appointment.profissionalId)
+    setData(appointment.data)
+    setHorario(appointment.horario)
+    setIsFormOpen(true)
+  }
+
+  const handleDelete = async (appointmentId: number) => {
+    const deleted = await deleteAppointment(appointmentId)
+
+    if (!deleted) {
+      return
+    }
+
+    await loadVisibleAppointments()
   }
 
   return (
@@ -150,39 +196,37 @@ export function DashboardPage() {
       <section className="dashboard-shell">
         <section className="dashboard-toolbar" aria-label="Filtros e acoes da agenda">
           <label className="dashboard-controls__field">
-            <span>Periodo</span>
-            <select value={period} onChange={(event) => setPeriod(event.target.value as DashboardPeriod)}>
-              <option value="todos">Todos</option>
-              <option value="hoje">Hoje</option>
-              <option value="semana">Semana atual</option>
-              <option value="mes">Mes atual</option>
-              <option value="personalizado">Personalizado</option>
+            <span>Data</span>
+            <input type="date" value={filterDate} onChange={(event) => setFilterDate(event.target.value)} />
+          </label>
+
+          <label className="dashboard-controls__field">
+            <span>Procedimento</span>
+            <select value={filterProcedureId} onChange={(event) => setFilterProcedureId(Number(event.target.value))}>
+              <option value={0}>Todos</option>
+              {procedures.map((procedure) => (
+                <option key={procedure.id} value={procedure.id}>
+                  {procedure.nome}
+                </option>
+              ))}
             </select>
           </label>
 
           <label className="dashboard-controls__field">
-            <span>Data inicial</span>
-            <input
-              type="date"
-              value={startDate}
-              disabled={period !== 'personalizado'}
-              onChange={(event) => setStartDate(event.target.value)}
-            />
-          </label>
-
-          <label className="dashboard-controls__field">
-            <span>Data final</span>
-            <input
-              type="date"
-              value={endDate}
-              disabled={period !== 'personalizado'}
-              onChange={(event) => setEndDate(event.target.value)}
-            />
+            <span>Profissional</span>
+            <select value={filterProfessionalId} onChange={(event) => setFilterProfessionalId(Number(event.target.value))}>
+              <option value={0}>Todos</option>
+              {professionals.map((professional) => (
+                <option key={professional.id} value={professional.id}>
+                  {professional.nome}
+                </option>
+              ))}
+            </select>
           </label>
 
           <article className="dashboard-stat-card">
             <span>Atendimentos</span>
-            <strong>{filteredAppointments.length}</strong>
+            <strong>{visibleAppointments.length}</strong>
           </article>
 
           <article className="dashboard-stat-card">
@@ -190,21 +234,32 @@ export function DashboardPage() {
             <strong>{currencyFormatter.format(totalValue)}</strong>
           </article>
 
-          <button className="dashboard-toolbar__action" type="button" onClick={() => setIsFormOpen(true)}>
-            Agendar
+          <button className="dashboard-toolbar__action" type="button" onClick={handleCreateClick}>
+            Novo agendamento
           </button>
         </section>
 
+        {errorMessage ? <p className="dashboard-feedback dashboard-feedback--error">{errorMessage}</p> : null}
+
+        {isLoading || isLoadingAppointments ? <p className="dashboard-feedback">Carregando agenda do backend...</p> : null}
+
         {isFormOpen ? (
           <div className="dashboard-modal" role="dialog" aria-modal="true" aria-label="Agendar cliente">
-            <div className="dashboard-modal__backdrop" onClick={() => setIsFormOpen(false)} />
+            <div
+              className="dashboard-modal__backdrop"
+              onClick={resetAppointmentForm}
+            />
             <form className="dashboard-form dashboard-modal__content" onSubmit={handleSubmit}>
               <div className="dashboard-modal__header">
                 <div>
-                  <p className="dashboard-form-shell__eyebrow">Novo atendimento</p>
-                  <h3>Agendar cliente</h3>
+                  <p className="dashboard-form-shell__eyebrow">{editingId ? 'Edicao' : 'Novo atendimento'}</p>
+                  <h3>{editingId ? 'Editar agendamento' : 'Agendar cliente'}</h3>
                 </div>
-                <button className="dashboard-modal__close" type="button" onClick={() => setIsFormOpen(false)}>
+                <button
+                  className="dashboard-modal__close"
+                  type="button"
+                  onClick={resetAppointmentForm}
+                >
                   Fechar
                 </button>
               </div>
@@ -217,6 +272,7 @@ export function DashboardPage() {
                   placeholder="Nome da cliente"
                   maxLength={80}
                   onChange={(event) => setCliente(event.target.value)}
+                  disabled={isSubmitting}
                 />
               </label>
 
@@ -227,13 +283,9 @@ export function DashboardPage() {
                   onChange={(event) => {
                     const nextProcedureId = Number(event.target.value)
                     setProcedimentoId(nextProcedureId)
-
-                    const nextProfessionals = professionals.filter((professional) =>
-                      professional.procedimentoIds.includes(nextProcedureId),
-                    )
-
-                    setProfissionalId(nextProfessionals[0]?.id ?? 0)
+                    setProfissionalId(0)
                   }}
+                  disabled={isSubmitting}
                 >
                   <option value={0} disabled>
                     Selecione
@@ -251,10 +303,14 @@ export function DashboardPage() {
                 <select
                   value={currentProfessionalId}
                   onChange={(event) => setProfissionalId(Number(event.target.value))}
-                  disabled={availableProfessionals.length === 0}
+                  disabled={availableProfessionals.length === 0 || isSubmitting || isLoadingAvailableProfessionals}
                 >
                   <option value={0} disabled>
-                    {availableProfessionals.length === 0 ? 'Sem profissional disponivel' : 'Selecione'}
+                    {isLoadingAvailableProfessionals
+                      ? 'Carregando profissionais...'
+                      : availableProfessionals.length === 0
+                        ? 'Sem profissional disponivel'
+                        : 'Selecione'}
                   </option>
                   {availableProfessionals.map((professional) => (
                     <option key={professional.id} value={professional.id}>
@@ -266,17 +322,17 @@ export function DashboardPage() {
 
               <label className="dashboard-form__field">
                 <span>Data</span>
-                <input type="date" value={data} onChange={(event) => setData(event.target.value)} />
+                <input type="date" value={data} onChange={(event) => setData(event.target.value)} disabled={isSubmitting} />
               </label>
 
               <label className="dashboard-form__field">
                 <span>Horario</span>
-                <input type="time" value={horario} onChange={(event) => setHorario(event.target.value)} />
+                <input type="time" value={horario} onChange={(event) => setHorario(event.target.value)} disabled={isSubmitting} />
               </label>
 
               <div className="dashboard-form__actions">
-                <button className="dashboard-form__submit" type="submit">
-                  Agendar
+                <button className="dashboard-form__submit" type="submit" disabled={isSubmitting}>
+                  {isSubmitting ? 'Salvando...' : editingId ? 'Salvar alteracoes' : 'Agendar'}
                 </button>
               </div>
             </form>
@@ -298,8 +354,8 @@ export function DashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {filteredAppointments.length > 0 ? (
-                  filteredAppointments.map((item) => {
+                {visibleAppointments.length > 0 ? (
+                  visibleAppointments.map((item) => {
                     const procedure = procedures.find((procedureItem) => procedureItem.id === item.procedimentoId)
                     const professional = professionals.find((professionalItem) => professionalItem.id === item.profissionalId)
 
@@ -312,7 +368,10 @@ export function DashboardPage() {
                         <td>{item.horario}</td>
                         <td>{currencyFormatter.format(item.valor)}</td>
                         <td>
-                          <button className="dashboard-table__action" type="button" onClick={() => deleteAppointment(item.id)}>
+                          <button className="dashboard-table__action" type="button" onClick={() => handleEdit(item.id)}>
+                            Editar
+                          </button>
+                          <button className="dashboard-table__action" type="button" onClick={() => void handleDelete(item.id)}>
                             Excluir
                           </button>
                         </td>

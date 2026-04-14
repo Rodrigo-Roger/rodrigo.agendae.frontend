@@ -4,11 +4,13 @@ export interface ProcedureItem {
   valor: number
   tempo: string
   observacao: string
+  duracaoMinutos: number
 }
 
 export interface ProfessionalItem {
   id: number
   nome: string
+  especialidade: string
   procedimentoIds: number[]
 }
 
@@ -19,6 +21,7 @@ export interface AppointmentItem {
   profissionalId: number
   data: string
   horario: string
+  dataHora: string
   valor: number
 }
 
@@ -28,6 +31,6 @@ export interface ClinicDataState {
   appointments: AppointmentItem[]
 }
 
-export type ProcedureDraft = Omit<ProcedureItem, 'id'>
+export type ProcedureDraft = Omit<ProcedureItem, 'id' | 'duracaoMinutos'>
 export type ProfessionalDraft = Omit<ProfessionalItem, 'id'>
-export type AppointmentDraft = Omit<AppointmentItem, 'id' | 'valor'>
+export type AppointmentDraft = Omit<AppointmentItem, 'id' | 'valor' | 'dataHora'>

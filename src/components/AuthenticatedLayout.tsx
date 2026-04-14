@@ -20,10 +20,10 @@ export function AuthenticatedLayout({ user, onLogout }: AuthenticatedLayoutProps
       <aside className="app-sidebar">
         <div className="app-sidebar__brand">
           <span className="app-sidebar__label">Agendae</span>
-          <strong>Gestão</strong>
+          <strong>Gestao</strong>
         </div>
 
-        <nav className="app-sidebar__nav" aria-label="Navegação principal">
+        <nav className="app-sidebar__nav" aria-label="Navegacao principal">
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}

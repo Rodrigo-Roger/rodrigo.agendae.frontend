@@ -193,6 +193,19 @@
   font-weight: 600;
 }
 
+.dashboard-feedback {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border-radius: 1rem;
+  background: rgba(24, 33, 45, 0.04);
+  color: #28313d;
+}
+
+.dashboard-feedback--error {
+  background: rgba(174, 63, 63, 0.1);
+  color: #8a1f1f;
+}
+
 .dashboard-modal {
   position: fixed;
   inset: 0;

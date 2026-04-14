@@ -1,7 +1,5 @@
 import type {
   AppointmentDraft,
-  AppointmentItem,
-  ClinicDataState,
   ProcedureDraft,
   ProcedureItem,
   ProfessionalDraft,
@@ -10,13 +8,10 @@ import type {
 
 const MAX_NAME_LENGTH = 80
 const MAX_NOTE_LENGTH = 240
+const MAX_SPECIALTY_LENGTH = 120
 const MAX_TIME_LABEL_LENGTH = 40
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const TIME_PATTERN = /^\d{2}:\d{2}$/
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
 
 function normalizeText(value: unknown, maxLength: number) {
   if (typeof value !== 'string') {
@@ -65,6 +60,7 @@ export function normalizeProcedureDraft(value: ProcedureDraft) {
 
 export function normalizeProfessionalDraft(value: ProfessionalDraft, procedures: ProcedureItem[]) {
   const nome = normalizeText(value.nome, MAX_NAME_LENGTH)
+  const especialidade = normalizeText(value.especialidade, MAX_SPECIALTY_LENGTH)
   const validProcedureIds = new Set(procedures.map((item) => item.id))
   const procedimentoIds = Array.from(
     new Set(
@@ -78,7 +74,7 @@ export function normalizeProfessionalDraft(value: ProfessionalDraft, procedures:
     return null
   }
 
-  return { nome, procedimentoIds }
+  return { nome, especialidade, procedimentoIds }
 }
 
 export function normalizeAppointmentDraft(
@@ -109,92 +105,7 @@ export function normalizeAppointmentDraft(
     profissionalId,
     data,
     horario,
+    dataHora: '',
     valor: procedure.valor,
   }
-}
-
-function parseProcedureItem(value: unknown): ProcedureItem | null {
-  if (!isRecord(value)) {
-    return null
-  }
-
-  const id = normalizeId(value.id)
-  const draft = normalizeProcedureDraft({
-    nome: value.nome as string,
-    valor: value.valor as number,
-    tempo: value.tempo as string,
-    observacao: value.observacao as string,
-  })
-
-  if (!id || !draft) {
-    return null
-  }
-
-  return { id, ...draft }
-}
-
-function parseProfessionalItem(value: unknown, procedures: ProcedureItem[]): ProfessionalItem | null {
-  if (!isRecord(value) || !Array.isArray(value.procedimentoIds)) {
-    return null
-  }
-
-  const id = normalizeId(value.id)
-  const draft = normalizeProfessionalDraft(
-    {
-      nome: value.nome as string,
-      procedimentoIds: value.procedimentoIds as number[],
-    },
-    procedures,
-  )
-
-  if (!id || !draft) {
-    return null
-  }
-
-  return { id, ...draft }
-}
-
-function parseAppointmentItem(
-  value: unknown,
-  procedures: ProcedureItem[],
-  professionals: ProfessionalItem[],
-): AppointmentItem | null {
-  if (!isRecord(value)) {
-    return null
-  }
-
-  const id = normalizeId(value.id)
-  const normalized = normalizeAppointmentDraft(
-    {
-      cliente: value.cliente as string,
-      procedimentoId: value.procedimentoId as number,
-      profissionalId: value.profissionalId as number,
-      data: value.data as string,
-      horario: value.horario as string,
-    },
-    procedures,
-    professionals,
-  )
-
-  if (!id || !normalized) {
-    return null
-  }
-
-  return { id, ...normalized }
-}
-
-export function sanitizeClinicState(state: ClinicDataState) {
-  const procedures = state.procedures
-    .map((item) => parseProcedureItem(item))
-    .filter((item): item is ProcedureItem => item !== null)
-
-  const professionals = state.professionals
-    .map((item) => parseProfessionalItem(item, procedures))
-    .filter((item): item is ProfessionalItem => item !== null)
-
-  const appointments = state.appointments
-    .map((item) => parseAppointmentItem(item, procedures, professionals))
-    .filter((item): item is AppointmentItem => item !== null)
-
-  return { procedures, professionals, appointments }
 }

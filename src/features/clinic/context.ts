@@ -5,14 +5,18 @@ export interface ClinicDataContextValue {
   procedures: ProcedureItem[]
   professionals: ProfessionalItem[]
   appointments: AppointmentItem[]
-  createProcedure: (procedure: ProcedureDraft) => boolean
-  updateProcedure: (id: number, procedure: ProcedureDraft) => boolean
-  deleteProcedure: (id: number) => void
-  createProfessional: (professional: ProfessionalDraft) => boolean
-  updateProfessional: (id: number, professional: ProfessionalDraft) => boolean
-  deleteProfessional: (id: number) => void
-  createAppointment: (appointment: AppointmentDraft) => boolean
-  deleteAppointment: (id: number) => void
+  isLoading: boolean
+  errorMessage: string | null
+  clearError: () => void
+  createProcedure: (procedure: ProcedureDraft) => Promise<boolean>
+  updateProcedure: (id: number, procedure: ProcedureDraft) => Promise<boolean>
+  deleteProcedure: (id: number) => Promise<boolean>
+  createProfessional: (professional: ProfessionalDraft) => Promise<boolean>
+  updateProfessional: (id: number, professional: ProfessionalDraft) => Promise<boolean>
+  deleteProfessional: (id: number) => Promise<boolean>
+  createAppointment: (appointment: AppointmentDraft) => Promise<boolean>
+  updateAppointment: (id: number, appointment: AppointmentDraft) => Promise<boolean>
+  deleteAppointment: (id: number) => Promise<boolean>
 }
 
 export const ClinicDataContext = createContext<ClinicDataContextValue | null>(null)
